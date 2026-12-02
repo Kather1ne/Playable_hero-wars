@@ -7,15 +7,23 @@ export function uiScale(scene) {
 }
 
 /** Rounded button placeholder (swap for a sprite once art arrives). */
-export function makeButton(scene, label, onClick, color = 0x3ccf6e) {
+// Muted mid blue: stands out from the green grass without being neon.
+export const BUTTON_COLORS = { face: 0x3d7bd0, lip: 0x22508f, shine: 0x6b9fe3, text: '#ffffff', textStroke: '#1b3f73' };
+
+export function makeButton(scene, label, onClick, colors = BUTTON_COLORS) {
   const c = scene.add.container(0, 0);
   const g = scene.add.graphics();
-  g.fillStyle(0x000000, 0.25).fillRoundedRect(-160, -40, 320, 92, 46);
-  g.fillStyle(color, 1).fillRoundedRect(-160, -46, 320, 92, 46);
-  const t = scene.add.text(0, 0, label, {
+  g.fillStyle(0x000000, 0.22).fillRoundedRect(-160, -34, 320, 92, 46); // soft drop shadow
+  g.fillStyle(colors.lip, 1).fillRoundedRect(-160, -40, 320, 92, 46); // darker lower edge (3D lip)
+  g.fillStyle(colors.face, 1).fillRoundedRect(-160, -46, 320, 86, 43);
+  g.fillStyle(colors.shine, 0.45).fillRoundedRect(-140, -40, 280, 32, 16); // highlight on top
+  g.lineStyle(3, 0xffffff, 0.35).strokeRoundedRect(-160, -46, 320, 92, 46);
+  const t = scene.add.text(0, -3, label, {
     fontFamily: 'Arial Black, Arial, sans-serif', resolution: 2,
     fontSize: '40px',
-    color: '#ffffff',
+    color: colors.text,
+    stroke: colors.textStroke,
+    strokeThickness: 5,
   }).setOrigin(0.5);
   c.add([g, t]);
   c.setSize(320, 92);
