@@ -1,0 +1,23 @@
+{
+  "name": "playable",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playable ad prototype (single-file HTML, MRAID-ready)",
+  "type": "module",
+  "scripts": {
+    "art": "node scripts/prepare-art.js",
+    "predev": "npm run art",
+    "dev": "vite --host",
+    "prebuild": "npm run art",
+    "build": "vite build && node scripts/size-report.js",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "phaser": "^4.2.1"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
