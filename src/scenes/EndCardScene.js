@@ -38,7 +38,7 @@ export class EndCardScene extends Phaser.Scene {
     // After a short delay the whole screen opens the store.
     this.time.delayedCall(TUNING.endCardFullTapDelayMs, () => {
       this.dim.setInteractive();
-      this.dim.on('pointerdown', () => sdk.cta());
+      this.dim.on('pointerup', () => sdk.cta()); // on release, see makeButton
     });
   }
 

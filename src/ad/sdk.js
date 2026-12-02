@@ -88,7 +88,13 @@ function cta() {
     case 'dapi': w.dapi.openStoreUrl(); break;
     case 'meta': w.FbPlayableAd.onCTAClick(); break;
     case 'google': w.ExitApi.exit(); break;
-    default: w.open(storeUrl(), '_blank');
+    default: {
+      // Plain browser (e.g. the GitHub Pages link): new tab, or the same tab
+      // if the browser blocks it. On phones the store app picks the link up.
+      const url = storeUrl();
+      const tab = w.open(url, '_blank');
+      if (!tab) w.location.href = url;
+    }
   }
 }
 

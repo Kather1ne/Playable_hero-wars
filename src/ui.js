@@ -20,7 +20,10 @@ export function makeButton(scene, label, onClick, color = 0x3ccf6e) {
   c.add([g, t]);
   c.setSize(320, 92);
   c.setInteractive({ useHandCursor: true });
-  c.on('pointerdown', (p, x, y, e) => {
+  c.on('pointerdown', (p, x, y, e) => e?.stopPropagation?.());
+  // Fire on release: mobile browsers only allow opening a new page (the store)
+  // from a completed tap (touchend/click), not from touchstart.
+  c.on('pointerup', (p, x, y, e) => {
     e?.stopPropagation?.();
     onClick();
   });
