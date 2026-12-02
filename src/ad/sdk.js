@@ -22,9 +22,14 @@ export const network =
   : w.ExitApi ? 'google'
   : 'browser';
 
+/** App Store on iOS, Google Play on Android, the web version everywhere else. */
 function storeUrl() {
   const ua = navigator.userAgent || '';
-  return /iPhone|iPad|iPod|Macintosh/i.test(ua) ? STORE_URLS.ios : STORE_URLS.android;
+  // iPadOS reports itself as a Mac; touch support tells them apart.
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  if (ios) return STORE_URLS.ios;
+  if (/Android/i.test(ua)) return STORE_URLS.android;
+  return STORE_URLS.web;
 }
 
 function setVisible(visible) {

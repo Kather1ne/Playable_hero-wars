@@ -1,8 +1,9 @@
 // Everything a game designer tweaks between iterations lives here.
 
 export const STORE_URLS = {
-  ios: 'https://apps.apple.com/app/id0000000000',
-  android: 'https://play.google.com/store/apps/details?id=com.example.game',
+  ios: 'https://apps.apple.com/us/app/hero-wars-fantasy-world/id1158967485',
+  android: 'https://play.google.com/store/apps/details?id=com.nexters.herowars&hl=en',
+  web: 'https://hero-wars.com/', // desktop and anything that is neither iOS nor Android
 };
 
 // Asset keys (file names in /assets without extension, produced from /art).
@@ -34,7 +35,6 @@ export const LAYOUT = {
   // Same size as the mage and the demon. x is not used: the hero is placed so
   // the blade meets the demon's fall line.
   hero: { y: 1500, scale: 0.44 },
-  demonGroundY: 1665, // a missed demon falls past the blade and lands here
   headGroundY: 1530, // where the flying head lands
   pxPerMeter: 8,
   skyParallax: 0.6, // sky and trees scroll at this fraction of the ground's speed (1 = same speed)
@@ -60,9 +60,12 @@ export const TUNING = {
 
   // Tap 2: sword swing (the hero already holds the sword raised).
   swingContactMs: 40, // tap → blade reaches the contact point
-  perfectWindowMs: 120,
+  perfectWindowMs: 120, // early side
+  perfectLateMs: 55, // late side; keep below goodLateMs so a late GOOD band exists
   goodWindowMs: 280, // early side
-  goodLateMs: 190, // late side: limited by the demon reaching the ground (~200 ms after contact)
+  // Late side. The missed demon lands exactly where this window ends (where MISS
+  // begins), so this also sets how far in front of the hero it lies: smaller = closer.
+  goodLateMs: 110,
 
   // Round 1 tutorial: slow motion just before the contact point.
   tutorialSlowMo: 0.22,

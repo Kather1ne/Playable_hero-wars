@@ -319,7 +319,12 @@ export class GameScene extends Phaser.Scene {
     const y1 = cp.y - (idle.points.head.y - idle.points.feet.y) * d.scaleY;
     const tf = T.fallTime;
     const v0 = T.fallPopVelocity;
-    this.fall = { t: 0, y0: d.y, v0, g: (2 * (y1 - d.y - v0 * tf)) / (tf * tf) };
+    const g = (2 * (y1 - d.y - v0 * tf)) / (tf * tf);
+    // The demon lands exactly where the late GOOD window ends, i.e. where MISS begins.
+    const tl = tf + T.goodLateMs / 1000;
+    const groundY = d.y + v0 * tl + 0.5 * g * tl * tl;
+    this.fall = { t: 0, y0: d.y, v0, g, groundY };
+    this.groundY = groundY; // the body of a cut demon drops to the same line
     this.state = 'falling';
     this.setZone('on');
     bus.emit('prompt', 'TAP TO STRIKE!', { delay: -1 });
@@ -362,8 +367,10 @@ export class GameScene extends Phaser.Scene {
     this.swing.resolved = true;
     const errMs = (this.swing.hitAt - T.fallTime) * 1000;
     const a = Math.abs(errMs);
-    const goodLimit = errMs < 0 ? T.goodWindowMs : T.goodLateMs;
-    const grade = a <= T.perfectWindowMs ? 'perfect' : a <= goodLimit ? 'good' : null;
+    const late = errMs >= 0;
+    const goodLimit = late ? T.goodLateMs : T.goodWindowMs;
+    const perfectLimit = late ? T.perfectLateMs : T.perfectWindowMs;
+    const grade = a <= perfectLimit ? 'perfect' : a <= goodLimit ? 'good' : null;
     const cp = this.contactPoint();
     if (!grade) {
       this.popup(errMs < 0 ? 'TOO EARLY!' : 'TOO LATE!', '#ff5a5a', cp.x - 60, cp.y - 120);
@@ -504,9 +511,10 @@ export class GameScene extends Phaser.Scene {
     f.t += dt;
     const t = f.t;
     const y = f.y0 + f.v0 * t + 0.5 * f.g * t * t;
-    d.y = Math.min(y, L.demonGroundY);
+    d.y = Math.min(y, f.groundY);
     if (!this.swing) {
-      const inPerfect = Math.abs(t + T.swingContactMs / 1000 - T.fallTime) * 1000 <= T.perfectWindowMs;
+      const err = (t + T.swingContactMs / 1000 - T.fallTime) * 1000; // if tapped now
+      const inPerfect = err < 0 ? -err <= T.perfectWindowMs : err <= T.perfectLateMs;
       this.setZone(inPerfect ? 'hot' : 'on');
     }
 
@@ -522,7 +530,7 @@ export class GameScene extends Phaser.Scene {
     if (this.state !== 'falling') return;
 
     const pending = this.swing && !this.swing.resolved;
-    if (y >= L.demonGroundY && !pending) this.landMiss();
+    if (y >= f.groundY && !pending) this.landMiss();
   }
 
   /**
@@ -599,8 +607,8 @@ export class GameScene extends Phaser.Scene {
     o.y += b.vy * dt;
     b.vy += GRAVITY * dt;
     o.rotation += b.spin * dt;
-    if (o.y >= L.demonGroundY && b.vy > 0) {
-      o.y = L.demonGroundY;
+    if (o.y >= this.groundY && b.vy > 0) {
+      o.y = this.groundY;
       b.landed = true;
       this.tweens.add({ targets: o, rotation: 1.45, duration: 120 });
       this.tweens.add({ targets: o, alpha: 0, delay: 800, duration: 300 });
