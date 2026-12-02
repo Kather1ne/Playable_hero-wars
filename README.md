@@ -20,7 +20,7 @@ Two taps per round, 6 rounds, then the end card:
 1. **Tap 1:** the mage on the roof casts a beam, and the demon is knocked off the roof and falls straight down.
 2. **Tap 2:** the hero strikes. The hero already holds the sword raised, so the blade lands right on the tap. A ring on the fall line marks the hit zone and turns gold in the PERFECT window. Timing against the demon's arrival gives PERFECT or GOOD (the head flies off, the camera follows it past distance signs, a flag marks where it stops) or TOO EARLY / TOO LATE / MISS.
 
-Round 1 adds slow motion and a hand hint right before contact. The best throw keeps a gold flag.
+Round 1 adds slow motion right before contact. The best throw keeps a gold flag.
 
 ## Art pipeline
 
@@ -38,7 +38,7 @@ Round 1 adds slow motion and a hand hint right before contact. The best throw ke
 | `src/assets.js`, `src/art.js` | Auto-load `/assets`; read `art.json` points and origins |
 | `src/scenes/SkyScene.js` | Static sky behind the world, aligned to the horizon |
 | `src/scenes/GameScene.js` | World, camera fit and follow, two-tap loop, hit feel, head flight |
-| `src/scenes/UIScene.js` | HUD: prompts, hand hint, round/best, live distance, install button |
+| `src/scenes/UIScene.js` | HUD: prompts, round/best, live distance, install button |
 | `src/scenes/EndCardScene.js` | Best distance + PLAY NOW |
 
 ## Ad requirements covered

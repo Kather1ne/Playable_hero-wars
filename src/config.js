@@ -80,7 +80,6 @@ export const TUNING = {
   },
   markerEveryM: 50,
 
-  idleHintMs: 2500,
   resultHoldMs: 900, // pause on the landed head before the camera returns
   cameraReturnMs: 700,
   missDelayMs: 1400,

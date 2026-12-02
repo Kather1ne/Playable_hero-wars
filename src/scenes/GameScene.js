@@ -222,7 +222,7 @@ export class GameScene extends Phaser.Scene {
     bus.emit('round', this.round, T.rounds);
     this.spawnDemon();
     this.state = 'ready';
-    bus.emit('prompt', 'TAP TO CAST!', { delay: this.round === 1 ? 600 : T.idleHintMs });
+    bus.emit('prompt', 'TAP TO CAST!');
   }
 
   endRound() {
@@ -326,7 +326,7 @@ export class GameScene extends Phaser.Scene {
     this.groundY = groundY; // the body of a cut demon drops to the same line
     this.state = 'falling';
     this.setZone('on');
-    bus.emit('prompt', 'TAP TO STRIKE!', { delay: -1 });
+    bus.emit('prompt', 'TAP TO STRIKE!');
   }
 
   // ---------------------------------------------------------------- tap 2: hero
@@ -337,7 +337,6 @@ export class GameScene extends Phaser.Scene {
       this.slowmo = false;
       this.setTimeScale(1);
     }
-    bus.emit('hint', null);
     bus.emit('prompt', null);
     this.setZone('off');
     this.tweens.killTweensOf(this.hero);
@@ -464,7 +463,6 @@ export class GameScene extends Phaser.Scene {
       this.slowmo = false;
       this.setTimeScale(1);
     }
-    bus.emit('hint', null);
     bus.emit('prompt', null);
     this.setZone('off');
     const d = this.demon;
@@ -517,11 +515,10 @@ export class GameScene extends Phaser.Scene {
       this.setZone(inPerfect ? 'hot' : 'on');
     }
 
-    // Round 1 tutorial: slow motion and a hand right before contact.
+    // Round 1 tutorial: slow motion right before contact.
     if (this.round === 1 && !this.swing && !this.slowmo && t >= T.fallTime - T.tutorialLeadMs / 1000) {
       this.slowmo = true;
       this.setTimeScale(T.tutorialSlowMo);
-      bus.emit('hint', true); // the UI places the hand
     }
 
     if (this.swing && !this.swing.resolved && t >= this.swing.hitAt) this.resolveSwing();
