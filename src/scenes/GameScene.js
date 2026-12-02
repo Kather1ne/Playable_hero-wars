@@ -6,6 +6,7 @@ import { bus } from '../bus.js';
 const lerp = Phaser.Math.Linear;
 const clamp = Phaser.Math.Clamp;
 const GRAVITY = 1700;
+const HEAD_DT = 1 / 240;
 const WORLD_LEFT = -1500;
 const WORLD_RIGHT = 9000;
 const FONT = 'Arial Black, Arial, sans-serif';
@@ -69,12 +70,47 @@ export class GameScene extends Phaser.Scene {
     this.mage = this.add.sprite(L.mage.x, this.roofY(L.mage.x), ART.mage, 'idle_00')
       .setOrigin(ma.x, ma.y).setScale(L.mage.scale).setDepth(10).play(`${ART.mage}:idle`);
 
+    // The demon falls straight down from the roof edge; the hero stands so the
+    // blade tip meets the demon's head on that line.
     const hp = L.hero;
-    this.add.ellipse(hp.x, hp.y, 200 * hp.scale, 40 * hp.scale, 0x000000, 0.22).setDepth(19);
-    this.hero = setArt(this.add.sprite(hp.x, hp.y, ART.heroIdle), ART.heroIdle).setScale(hp.scale).setDepth(20);
+    const idle = artInfo(ART.demon);
+    this.fallX = L.demonRoof.x + (idle.points.head.x - idle.points.feet.x) * L.demonRoof.scale;
+    const strike = artInfo(ART.heroStrike);
+    this.heroX = this.fallX - (strike.points.sword.x - strike.origin.x * strike.w) * hp.scale;
+    this.add.ellipse(this.heroX, hp.y, 200 * hp.scale, 40 * hp.scale, 0x000000, 0.22).setDepth(19);
+    this.hero = setArt(this.add.sprite(this.heroX, hp.y, ART.heroIdle), ART.heroIdle).setScale(hp.scale).setDepth(20);
+    this.buildTargetZone();
     this.heroBreath();
 
     this.buildMarkers();
+  }
+
+  /**
+   * Glowing ring on the fall line at blade height: shown while the demon
+   * falls, turns gold while its head is inside the PERFECT window.
+   */
+  buildTargetZone() {
+    const cp = this.contactPoint();
+    this.zone = this.add.graphics().setDepth(18).setPosition(cp.x, cp.y).setVisible(false);
+    this.zoneMode = 'off';
+  }
+
+  setZone(mode) {
+    if (mode === this.zoneMode) return;
+    this.zoneMode = mode;
+    const z = this.zone;
+    this.tweens.killTweensOf(z);
+    z.clear();
+    if (mode === 'off') {
+      z.setVisible(false);
+      return;
+    }
+    const hot = mode === 'hot';
+    const color = hot ? 0xffd23d : 0xffffff;
+    z.fillStyle(color, hot ? 0.35 : 0.15).fillEllipse(0, 0, 150, 60);
+    z.lineStyle(hot ? 8 : 5, color, 0.9).strokeEllipse(0, 0, 150, 60);
+    z.setVisible(true).setAlpha(1).setScale(hot ? 1.2 : 1);
+    if (!hot) this.tweens.add({ targets: z, scale: 1.1, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   /** y of the roof surface at world x. */
@@ -153,7 +189,7 @@ export class GameScene extends Phaser.Scene {
     const info = artInfo(ART.heroStrike);
     const p = info.points.sword;
     return {
-      x: hp.x + (p.x - info.origin.x * info.w) * hp.scale,
+      x: this.heroX + (p.x - info.origin.x * info.w) * hp.scale,
       y: hp.y + (p.y - info.origin.y * info.h) * hp.scale,
     };
   }
@@ -265,21 +301,16 @@ export class GameScene extends Phaser.Scene {
     const d = this.demon;
     this.tweens.killTweensOf(d);
     setArt(d, ART.demonHit).setDepth(25);
-    // Aim so the head centre reaches the blade exactly at fallTime.
+    // Straight down, same size: gravity is picked so the head centre reaches
+    // the blade exactly at fallTime.
     const cp = this.contactPoint();
     const idle = artInfo(ART.demon);
-    const hs = L.demonHitScale;
-    const headDx = (idle.points.head.x - idle.points.feet.x) * hs;
-    const headDy = (idle.points.head.y - idle.points.feet.y) * hs;
-    const x1 = cp.x - headDx;
-    const y1 = cp.y - headDy;
+    const y1 = cp.y - (idle.points.head.y - idle.points.feet.y) * d.scaleY;
     const tf = T.fallTime;
     const v0 = T.fallPopVelocity;
-    this.fall = {
-      t: 0, x0: d.x, y0: d.y, s0: L.demonRoof.scale,
-      vx: (x1 - d.x) / tf, v0, g: (2 * (y1 - d.y - v0 * tf)) / (tf * tf),
-    };
+    this.fall = { t: 0, y0: d.y, v0, g: (2 * (y1 - d.y - v0 * tf)) / (tf * tf) };
     this.state = 'falling';
+    this.setZone('on');
     bus.emit('prompt', 'TAP TO STRIKE!', { delay: -1 });
   }
 
@@ -293,6 +324,7 @@ export class GameScene extends Phaser.Scene {
     }
     bus.emit('hint', null);
     bus.emit('prompt', null);
+    this.setZone('off');
     this.tweens.killTweensOf(this.hero);
     this.hero.setScale(L.hero.scale);
     setArt(this.hero, ART.heroStrike);
@@ -306,10 +338,11 @@ export class GameScene extends Phaser.Scene {
   /** Quick white arc in front of the hero so every swing reads, hit or miss. */
   slash() {
     const cp = this.contactPoint();
+    const k = L.hero.scale / 0.82; // arc was drawn for the original hero size
     const g = this.add.graphics().setDepth(30).setBlendMode(Phaser.BlendModes.ADD);
-    g.lineStyle(14, 0xffffff, 0.9);
+    g.lineStyle(14 * Math.max(k, 0.7), 0xffffff, 0.9);
     g.beginPath();
-    g.arc(cp.x - 120, cp.y + 60, 190, Phaser.Math.DegToRad(-75), Phaser.Math.DegToRad(10));
+    g.arc(cp.x - 120 * k, cp.y + 60 * k, 190 * k, Phaser.Math.DegToRad(-75), Phaser.Math.DegToRad(10));
     g.strokePath();
     this.tweens.add({ targets: g, alpha: 0, duration: 180, onComplete: () => g.destroy() });
   }
@@ -416,6 +449,7 @@ export class GameScene extends Phaser.Scene {
     }
     bus.emit('hint', null);
     bus.emit('prompt', null);
+    this.setZone('off');
     const d = this.demon;
     d.setRotation(0);
     this.cameras.main.shake(120, 0.006);
@@ -440,7 +474,16 @@ export class GameScene extends Phaser.Scene {
     }
     const dt = (delta / 1000) * this.ts;
     if (this.state === 'falling') this.updateFall(dt);
-    if (this.headFly && !this.headFly.done) this.updateHead(dt);
+    if (this.headFly && !this.headFly.done) {
+      // Same fixed step as simulateHeadDistance, so the head stops exactly where aimed.
+      const h = this.headFly;
+      h.acc = (h.acc ?? 0) + dt;
+      while (h.acc >= HEAD_DT && !h.done) {
+        h.acc -= HEAD_DT;
+        this.stepHead(HEAD_DT);
+      }
+      if (this.headFly) this.followHead();
+    }
     if (this.bodyFly) this.updateBody(dt);
   }
 
@@ -449,11 +492,12 @@ export class GameScene extends Phaser.Scene {
     const d = this.demon;
     f.t += dt;
     const t = f.t;
-    const k = t / T.fallTime;
     const y = f.y0 + f.v0 * t + 0.5 * f.g * t * t;
-    d.setPosition(f.x0 + f.vx * t, Math.min(y, L.demonGroundY));
-    d.setScale(lerp(f.s0, L.demonHitScale, clamp(k, 0, 1.1)));
-    d.setRotation(k < 1 ? 0.35 * Math.sin(Math.PI * 3 * k) : 0); // tumble, upright at contact
+    d.y = Math.min(y, L.demonGroundY);
+    if (!this.swing) {
+      const inPerfect = Math.abs(t + T.swingContactMs / 1000 - T.fallTime) * 1000 <= T.perfectWindowMs;
+      this.setZone(inPerfect ? 'hot' : 'on');
+    }
 
     // Round 1 tutorial: slow motion and a hand right before contact.
     if (this.round === 1 && !this.swing && !this.slowmo && t >= T.fallTime - T.tutorialLeadMs / 1000) {
@@ -475,7 +519,7 @@ export class GameScene extends Phaser.Scene {
    * launch speed. Air time doesn't depend on vx, so distance is linear in vx.
    */
   simulateHeadDistance(y0, vy0) {
-    const dt = 1 / 240;
+    const dt = HEAD_DT;
     let x = 0, y = y0, vx = 1, vy = vy0, bounces = 0;
     while (bounces < 3) {
       x += vx * dt;
@@ -491,7 +535,7 @@ export class GameScene extends Phaser.Scene {
     return x + vx / Math.log(1 / 0.04); // exponential roll-out
   }
 
-  updateHead(dt) {
+  stepHead(dt) {
     const h = this.headFly;
     const o = h.obj;
     o.x += h.vx * dt;
@@ -525,8 +569,11 @@ export class GameScene extends Phaser.Scene {
       const c = this.add.circle(o.x, o.y, 40 * o.scaleX, 0xffffff, 0.5).setDepth(39);
       this.tweens.add({ targets: c, alpha: 0, scale: 0.2, duration: 280, onComplete: () => c.destroy() });
     }
+  }
 
-    // Camera follows the head to the right.
+  /** Camera follows the head to the right; live distance in the HUD. */
+  followHead() {
+    const o = this.headFly.obj;
     const b = this.base;
     this.camOffset = Math.max(this.camOffset, o.x - (b.cx + b.vw * 0.1));
     this.applyCamera();

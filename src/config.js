@@ -29,21 +29,22 @@ export const LAYOUT = {
   groundScale: 1 / 0.6, // ground.webp is exported at 60%
   house: { x: 300, y: 1380, scale: 0.69 },
   mage: { x: 215, scale: 0.8 }, // stands on the left roof slope
-  demonRoof: { x: 432, scale: 0.36 }, // stands on the right roof slope
-  hero: { x: 560, y: 1590, scale: 0.82 },
-  demonHitScale: 0.79, // demon grows while falling toward the camera
-  demonGroundY: 1780, // a missed demon falls past the blade and lands closer to the camera
-  headGroundY: 1610, // where the flying head lands
+  demonRoof: { x: 470, scale: 0.36 }, // right edge of the roof; falls straight down from here
+  // Same size as the mage and the demon. x is not used: the hero is placed so
+  // the blade meets the demon's fall line.
+  hero: { y: 1500, scale: 0.44 },
+  demonGroundY: 1665, // a missed demon falls past the blade and lands here
+  headGroundY: 1530, // where the flying head lands
   pxPerMeter: 8,
   // Area the camera always keeps on screen (bottom leaves room for the CTA).
   view: {
-    portrait: { x: 40, w: 930, top: 980, bottom: 1990 },
-    landscape: { x: 40, w: 930, top: 880, bottom: 1810 },
+    portrait: { x: 0, w: 680, top: 940, bottom: 1780 },
+    landscape: { x: -20, w: 780, top: 930, bottom: 1690 },
   },
 };
 
 export const TUNING = {
-  rounds: 3,
+  rounds: 6,
 
   // Tap 1: mage cast.
   mageCastFps: 16,
@@ -51,14 +52,14 @@ export const TUNING = {
   beamMs: 220,
 
   // Demon fall: seconds from the knock to the sword contact point.
-  fallTime: 1.05,
-  fallPopVelocity: -200, // initial upward kick (world px/s, negative = up)
+  fallTime: 1.2,
+  fallPopVelocity: -150, // initial upward kick (world px/s, negative = up)
 
   // Tap 2: sword swing (the hero already holds the sword raised).
   swingContactMs: 40, // tap → blade reaches the contact point
-  perfectWindowMs: 70,
-  goodWindowMs: 170, // early side
-  goodLateMs: 100, // late side: the demon reaches the ground ~115 ms after the contact point
+  perfectWindowMs: 120,
+  goodWindowMs: 280, // early side
+  goodLateMs: 190, // late side: limited by the demon reaching the ground (~200 ms after contact)
 
   // Round 1 tutorial: slow motion just before the contact point.
   tutorialSlowMo: 0.22,

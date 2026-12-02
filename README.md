@@ -16,9 +16,9 @@ npm run preview  # serve the built file
 
 ## Gameplay
 
-Two taps per round, 3 rounds, then the end card:
-1. **Tap 1:** the mage on the roof casts a beam, and the demon is knocked off the roof.
-2. **Tap 2:** the hero strikes. The hero already holds the sword raised, so the blade lands right on the tap. Timing against the demon's arrival gives PERFECT or GOOD (the head flies off, the camera follows it past distance signs, a flag marks where it stops) or TOO EARLY / TOO LATE / MISS.
+Two taps per round, 6 rounds, then the end card:
+1. **Tap 1:** the mage on the roof casts a beam, and the demon is knocked off the roof and falls straight down.
+2. **Tap 2:** the hero strikes. The hero already holds the sword raised, so the blade lands right on the tap. A ring on the fall line marks the hit zone and turns gold in the PERFECT window. Timing against the demon's arrival gives PERFECT or GOOD (the head flies off, the camera follows it past distance signs, a flag marks where it stops) or TOO EARLY / TOO LATE / MISS.
 
 Round 1 adds slow motion and a hand hint right before contact. The best throw keeps a gold flag.
 
