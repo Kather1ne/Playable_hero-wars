@@ -50,6 +50,8 @@ const PLAIN = {
   bg_sky: { width: 941, quality: 80 },
   // Keep the top tufts and flat part of the strip, drop the bottom tufts.
   ground: { crop: { top: 190, bottom: 420 }, scale: 0.6, quality: 82 },
+  // Flat middle of the same strip: tiled (mirrored every other row) below it.
+  ground_fill: { src: 'ground', crop: { top: 290, bottom: 410 }, scale: 0.6, quality: 82 },
   // Atlas sheet: same size (frame coords in mage.json stay valid), just recompressed.
   mage: { scale: 1, quality: 78, alpha: true },
 };
@@ -154,7 +156,7 @@ async function processGroup(name, g) {
 }
 
 async function processPlain(key, opt) {
-  const src = sources[key];
+  const src = sources[opt.src ?? key];
   if (!src) return;
   const meta = await sharp(src).metadata();
   let pipeline = sharp(src);

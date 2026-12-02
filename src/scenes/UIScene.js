@@ -20,7 +20,9 @@ export class UIScene extends Phaser.Scene {
     this.bestText = label(this, 30, '#ffe066').setOrigin(1, 0.5);
     this.promptText = label(this, 54);
     this.distText = label(this, 96, '#ffe066').setVisible(false);
-    this.hand = this.add.text(0, 0, '👆', { fontSize: '84px' }).setOrigin(0.3, 0).setVisible(false);
+    // Padding: emoji glyphs overflow the measured text box and get clipped without it.
+    this.hand = this.add.text(0, 0, '👆', { fontSize: '84px', padding: { x: 24, y: 24 } })
+      .setOrigin(0.4, 0.15).setVisible(false);
     this.installBtn = makeButton(this, 'INSTALL', () => sdk.cta());
     this.best = 0;
 

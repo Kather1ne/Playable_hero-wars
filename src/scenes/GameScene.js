@@ -57,6 +57,16 @@ export class GameScene extends Phaser.Scene {
     this.add.rectangle(WORLD_LEFT, L.groundTop + stripH - 4, WORLD_RIGHT - WORLD_LEFT, 4000, fill).setOrigin(0);
     // Seamless strip laid end to end (plain images: no NPOT tiling issues).
     const tileW = g.w * L.groundScale - 1;
+    // Below the strip: its flat middle part, mirrored every other row so the
+    // rows join without seams (the first row is flipped to match the strip's bottom).
+    const fi = artInfo(ART.groundFill);
+    const fillH = fi.h * L.groundScale - 1;
+    let row = 0;
+    for (let y = L.groundTop + stripH - 14; y < L.groundTop + 1400; y += fillH, row++) {
+      for (let x = WORLD_LEFT; x < WORLD_RIGHT; x += tileW) {
+        this.add.image(x, y, ART.groundFill).setOrigin(0).setScale(L.groundScale).setFlipY(row % 2 === 0);
+      }
+    }
     for (let x = WORLD_LEFT; x < WORLD_RIGHT; x += tileW) {
       this.add.image(x, L.groundTop, ART.ground).setOrigin(0).setScale(L.groundScale);
     }
@@ -408,7 +418,7 @@ export class GameScene extends Phaser.Scene {
     const meters = Math.max(0, Math.round((o.x - this.hitX) / L.pxPerMeter));
     const isBest = meters > this.best;
     this.best = Math.max(this.best, meters);
-    this.plantFlag(o.x - 110, meters, isBest);
+    this.plantFlag(o.x, meters, isBest); // pole right where the head stopped (drawn behind it)
     bus.emit('distance', meters, this.best, this.grade);
     this.state = 'result';
     this.time.delayedCall(T.resultHoldMs, () => {

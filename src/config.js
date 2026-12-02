@@ -9,6 +9,7 @@ export const STORE_URLS = {
 export const ART = {
   sky: 'bg_sky',
   ground: 'ground',
+  groundFill: 'ground_fill',
   house: 'house',
   heroIdle: 'hero_windup', // the hero waits with the sword raised: instant strike on tap
   heroStrike: 'hero_strike',
