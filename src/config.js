@@ -27,8 +27,8 @@ export const ART = {
 // placed in the same units; the camera fits LAYOUT.view on any screen.
 export const LAYOUT = {
   groundTop: 1250, // top edge of the grass strip (horizon)
-  groundScale: 1 / 0.6, // ground.webp is exported at 60%
-  house: { x: 300, y: 1380, scale: 0.69 },
+  groundScale: 1, // ground.webp is exported at full source size
+  house: { x: 300, y: 1380, scale: 0.345 }, // house.webp is exported at 2x (1040 px tall)
   mage: { x: 215, scale: 0.8 }, // stands on the left roof slope
   demonRoof: { x: 470, scale: 0.36 }, // right edge of the roof; falls straight down from here
   // Same size as the mage and the demon. x is not used: the hero is placed so
@@ -37,9 +37,11 @@ export const LAYOUT = {
   demonGroundY: 1665, // a missed demon falls past the blade and lands here
   headGroundY: 1530, // where the flying head lands
   pxPerMeter: 8,
+  skyParallax: 0.6, // sky and trees scroll at this fraction of the ground's speed (1 = same speed)
   // Area the camera always keeps on screen (bottom leaves room for the CTA).
   view: {
-    portrait: { x: 0, w: 680, top: 940, bottom: 1780 },
+    // Portrait: shifted ~20% right of the scene, so the characters sit left of centre.
+    portrait: { x: 136, w: 680, top: 940, bottom: 1780 },
     landscape: { x: -20, w: 780, top: 930, bottom: 1690 },
   },
 };

@@ -34,7 +34,7 @@ const GROUPS = {
   },
   house: {
     base: 'house',
-    targetHeight: 520,
+    targetHeight: 1040, // 2x of its on-screen size so it stays sharp on 3x phone screens
     files: {
       house: {
         origin: 'bottom',
@@ -49,9 +49,10 @@ const GROUPS = {
 const PLAIN = {
   bg_sky: { width: 941, quality: 80 },
   // Keep the top tufts and flat part of the strip, drop the bottom tufts.
-  ground: { crop: { top: 190, bottom: 420 }, scale: 0.6, quality: 82 },
+  // Full source resolution: the grass is shown ~1.7x larger than these pixels on phones.
+  ground: { crop: { top: 190, bottom: 420 }, scale: 1, quality: 80 },
   // Flat middle of the same strip: tiled (mirrored every other row) below it.
-  ground_fill: { src: 'ground', crop: { top: 290, bottom: 410 }, scale: 0.6, quality: 82 },
+  ground_fill: { src: 'ground', crop: { top: 290, bottom: 410 }, scale: 1, quality: 80 },
   // Atlas sheet: same size (frame coords in mage.json stay valid), just recompressed.
   mage: { scale: 1, quality: 78, alpha: true },
 };

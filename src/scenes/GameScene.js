@@ -158,7 +158,7 @@ export class GameScene extends Phaser.Scene {
       g.fillStyle(0x6b3f1f).fillRect(x - 6, y - 10, 12, 90);
       g.fillStyle(0x8b5a2b).fillRoundedRect(x - 70, y - 60, 140, 56, 12);
       g.lineStyle(4, 0x4a2a12).strokeRoundedRect(x - 70, y - 60, 140, 56, 12);
-      this.add.text(x, y - 32, `${m} m`, { fontFamily: FONT, fontSize: '30px', color: '#fff3d6' })
+      this.add.text(x, y - 32, `${m} m`, { fontFamily: FONT, fontSize: '30px', color: '#fff3d6', resolution: 2 })
         .setOrigin(0.5).setDepth(8);
     }
   }
@@ -183,6 +183,7 @@ export class GameScene extends Phaser.Scene {
     const top = b.cy - b.vh / 2;
     // Sky bottom (tree line) hides behind the solid part of the grass strip.
     bus.horizon = (L.groundTop + 110 - top) * b.z; // read by SkyScene on create
+    bus.camX = this.camOffset * b.z; // camera scroll in screen px, for the sky
     bus.emit('horizon', bus.horizon);
   }
 
@@ -438,7 +439,7 @@ export class GameScene extends Phaser.Scene {
     g.fillStyle(0x3b2a1a).fillRect(-4, -170, 8, 170);
     g.fillStyle(color).fillTriangle(4, -170, 4, -110, 90, -140);
     const t = this.add.text(0, -196, `${meters} m`, {
-      fontFamily: FONT, fontSize: '34px', color: '#ffffff', stroke: '#1a1030', strokeThickness: 6,
+      fontFamily: FONT, fontSize: '34px', color: '#ffffff', stroke: '#1a1030', strokeThickness: 6, resolution: 2,
     }).setOrigin(0.5);
     c.add([g, t]);
     c.setScale(1, 0);

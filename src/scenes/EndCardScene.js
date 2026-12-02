@@ -16,7 +16,7 @@ export class EndCardScene extends Phaser.Scene {
 
     this.dim = this.add.rectangle(0, 0, 10, 10, 0x0b0820, 0.7).setOrigin(0);
     const style = (size, color) => ({
-      fontFamily: FONT, fontSize: `${size}px`, color, stroke: '#1a1030', strokeThickness: Math.round(size / 6), align: 'center',
+      fontFamily: FONT, fontSize: `${size}px`, color, stroke: '#1a1030', strokeThickness: Math.round(size / 6), align: 'center', resolution: 2,
     });
     this.title = this.add.text(0, 0, best > 0 ? `BEST: ${best} m` : 'SO CLOSE!', style(78, '#ffe066')).setOrigin(0.5);
     this.sub = this.add.text(0, 0, best > 0 ? 'Can you beat it?' : 'Try again in the full game!', style(44, '#ffffff')).setOrigin(0.5);

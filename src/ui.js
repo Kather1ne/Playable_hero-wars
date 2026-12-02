@@ -13,7 +13,7 @@ export function makeButton(scene, label, onClick, color = 0x3ccf6e) {
   g.fillStyle(0x000000, 0.25).fillRoundedRect(-160, -40, 320, 92, 46);
   g.fillStyle(color, 1).fillRoundedRect(-160, -46, 320, 92, 46);
   const t = scene.add.text(0, 0, label, {
-    fontFamily: 'Arial Black, Arial, sans-serif',
+    fontFamily: 'Arial Black, Arial, sans-serif', resolution: 2,
     fontSize: '40px',
     color: '#ffffff',
   }).setOrigin(0.5);

@@ -5,7 +5,7 @@ import { makeButton, uiScale } from '../ui.js';
 
 const FONT = 'Arial Black, Arial, sans-serif';
 const label = (scene, size, color = '#ffffff') => scene.add.text(0, 0, '', {
-  fontFamily: FONT, fontSize: `${size}px`, color, stroke: '#1a1030', strokeThickness: Math.round(size / 6), align: 'center',
+  fontFamily: FONT, fontSize: `${size}px`, color, stroke: '#1a1030', strokeThickness: Math.round(size / 6), align: 'center', resolution: 2,
 }).setOrigin(0.5);
 
 // HUD on top of the game: prompts, tutorial hand, round/best, distance, install button.
@@ -21,7 +21,7 @@ export class UIScene extends Phaser.Scene {
     this.promptText = label(this, 54);
     this.distText = label(this, 96, '#ffe066').setVisible(false);
     // Padding: emoji glyphs overflow the measured text box and get clipped without it.
-    this.hand = this.add.text(0, 0, '👆', { fontSize: '84px', padding: { x: 24, y: 24 } })
+    this.hand = this.add.text(0, 0, '👆', { fontSize: '84px', padding: { x: 24, y: 24 }, resolution: 2 })
       .setOrigin(0.4, 0.15).setVisible(false);
     this.installBtn = makeButton(this, 'INSTALL', () => sdk.cta());
     this.best = 0;
