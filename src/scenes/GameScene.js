@@ -222,8 +222,7 @@ export class GameScene extends Phaser.Scene {
     bus.emit('round', this.round, T.rounds);
     this.spawnDemon();
     this.state = 'ready';
-    const hand = this.toScreen(this.mage.x + 30, this.mage.y - 60);
-    bus.emit('prompt', 'TAP TO CAST!', { delay: this.round === 1 ? 600 : T.idleHintMs, pos: hand });
+    bus.emit('prompt', 'TAP TO CAST!', { delay: this.round === 1 ? 600 : T.idleHintMs });
   }
 
   endRound() {
@@ -522,8 +521,7 @@ export class GameScene extends Phaser.Scene {
     if (this.round === 1 && !this.swing && !this.slowmo && t >= T.fallTime - T.tutorialLeadMs / 1000) {
       this.slowmo = true;
       this.setTimeScale(T.tutorialSlowMo);
-      const p = this.contactPoint();
-      bus.emit('hint', this.toScreen(p.x - 40, p.y + 60));
+      bus.emit('hint', true); // the UI places the hand
     }
 
     if (this.swing && !this.swing.resolved && t >= this.swing.hitAt) this.resolveSwing();

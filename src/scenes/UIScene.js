@@ -33,7 +33,7 @@ export class UIScene extends Phaser.Scene {
     const on = (ev, fn) => bus.on(ev, fn, this);
     on('round', (n, total) => this.roundText.setText(`ROUND ${n}/${total}`));
     on('prompt', this.onPrompt);
-    on('hint', (pos) => (pos ? this.showHand(pos) : this.hideHand()));
+    on('hint', (show) => (show ? this.showHand() : this.hideHand()));
     on('popup', this.onPopup);
     on('distance', this.onDistance);
     on('flight', this.onFlight);
@@ -57,7 +57,8 @@ export class UIScene extends Phaser.Scene {
     this.bestText.setScale(s).setPosition(W - pad, pad + 16 * s);
     if (W > H * 1.1) {
       // Landscape: the action sits in the centre, so UI goes to the free right side.
-      this.promptText.setScale(s).setPosition(W * 0.8, H * 0.42);
+      // High enough that the hand under it clears the distance signs on the ground.
+      this.promptText.setScale(s).setPosition(W * 0.8, H * 0.3);
       this.distText.setScale(s).setPosition(W * 0.8, H * 0.24);
       this.installBtn.setScale(0.65 * s).setPosition(W - 130 * s, H - 56 * s);
     } else {
@@ -66,6 +67,7 @@ export class UIScene extends Phaser.Scene {
       this.installBtn.setScale(0.75 * s).setPosition(W / 2, H - 70 * s);
     }
     this.hand.setScale(s);
+    if (this.hand.visible) this.showHand(); // re-place after a resize / rotation
   }
 
   setBest(m) {
@@ -86,14 +88,30 @@ export class UIScene extends Phaser.Scene {
     this.promptTween = this.tweens.add({
       targets: this.promptText, alpha: 0.65, duration: 500, yoyo: true, repeat: -1, delay: 300,
     });
-    if (opts.delay >= 0 && opts.pos) {
-      this.handTimer = this.time.delayedCall(opts.delay, () => this.showHand(opts.pos));
+    if (opts.delay >= 0) {
+      this.handTimer = this.time.delayedCall(opts.delay, () => this.showHand());
     }
   }
 
-  showHand(pos) {
+  /**
+   * Where the tap hand bobs. It only says "tap the screen", so it never points
+   * at a character: landscape → right under the prompt text; portrait → level
+   * with the hero, halfway between him and the right edge of the screen.
+   */
+  handSpot() {
+    const { width: W, height: H } = this.scale.gameSize;
+    const s = this.s;
+    if (W > H * 1.1) return { x: this.promptText.x, y: this.promptText.y + 50 * s };
+    const game = this.scene.get('Game');
+    const b = game.hero.getBounds();
+    const right = game.toScreen(b.right, b.centerY);
+    return { x: (right.x + W) / 2, y: right.y - 40 * s };
+  }
+
+  showHand() {
     this.handTween?.stop();
-    this.hand.setPosition(pos.x, pos.y).setVisible(true);
+    const pos = this.handSpot();
+    this.hand.setPosition(pos.x, pos.y).setVisible(true).setScale(this.s);
     this.handTween = this.tweens.add({
       targets: this.hand, y: pos.y + 26 * this.s, scale: this.s * 0.9, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
     });
